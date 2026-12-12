@@ -81,7 +81,7 @@ def train_and_log_model(
         X, y, test_size=0.2, random_state=random_state, stratify=y
     )
 
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_tracking_uri("sqlite:////home/raja_ehtasham/fraud-mlops/mlflow.db")
     mlflow.set_experiment("real_time_fraud_detection")
 
     with mlflow.start_run(run_name="rf_fraud_baseline"):
