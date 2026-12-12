@@ -10,7 +10,7 @@ terraform {
 
 variable "kubeconfig_path" {
   type        = string
-  default     = "~/.kube/config"
+  default     = "/home/raja_ehtasham/.kube/config"
   description = "Path to kubeconfig file"
 }
 
