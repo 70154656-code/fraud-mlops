@@ -119,7 +119,7 @@ def train_and_log_model(
         local_model_path = "artifacts/fraud_rf_model.joblib"
         joblib.dump(model, local_model_path)
         mlflow.log_artifact(local_model_path, artifact_path="model_artifact")
-        mlflow.sklearn.log_model(model, name="rf_sklearn_model", skops_trusted_types=["sklearn.tree._tree.Tree"])
+        mlflow.sklearn.log_model(model, artifact_path="rf_sklearn_model")
 
         print(f"Precision: {precision:.4f} | Recall: {recall:.4f} | F1: {f1:.4f} | ROC-AUC: {roc_auc:.4f}")
         print("\nClassification Report:")

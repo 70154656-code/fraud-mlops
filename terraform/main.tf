@@ -40,85 +40,84 @@ resource "kubernetes_namespace" "fraud" {
   }
 }
 
-resource "kubernetes_manifest" "fraud_replicaset" {
-  manifest = {
-    apiVersion = "apps/v1"
-    kind       = "ReplicaSet"
-    metadata = {
-      name      = "fraud-detection-rs"
-      namespace = kubernetes_namespace.fraud.metadata[0].name
-      labels = {
-        app = "fraud-detection-api"
-      }
+resource "kubernetes_replicaset" "fraud_replicaset" {
+metadata {
+name      = "fraud-detection-rs"
+namespace = kubernetes_namespace.fraud.metadata[0].name
+labels = {
+  app = "fraud-detection-api"
+}
+}
+
+spec {
+replicas = var.replicas
+
+selector {
+  match_labels = {
+    app = "fraud-detection-api"
+  }
+}
+
+template {
+  metadata {
+    labels = {
+      app = "fraud-detection-api"
     }
-    spec = {
-      replicas = var.replicas
-      selector = {
-        matchLabels = {
-          app = "fraud-detection-api"
-        }
+    annotations = {
+      "prometheus.io/scrape" = "true"
+      "prometheus.io/path"   = "/metrics"
+      "prometheus.io/port"   = "8000"
+    }
+  }
+
+  spec {
+    container {
+      name              = "fraud-api"
+      image             = "fraud-detection-api:latest"
+      image_pull_policy = "IfNotPresent"
+
+      port {
+        container_port = 8000
+        name           = "http"
       }
-      template = {
-        metadata = {
-          labels = {
-            app = "fraud-detection-api"
-          }
-          annotations = {
-            "prometheus.io/scrape" = "true"
-            "prometheus.io/path"   = "/metrics"
-            "prometheus.io/port"   = "8000"
-          }
+
+      env {
+        name  = "MODEL_PATH"
+        value = "/app/artifacts/fraud_rf_model.joblib"
+      }
+
+      readiness_probe {
+        http_get {
+          path = "/health"
+          port = 8000
         }
-        spec = {
-          containers = [
-            {
-              name            = "fraud-api"
-              image           = "fraud-detection-api:latest"
-              imagePullPolicy = "IfNotPresent"
-              ports = [
-                {
-                  containerPort = 8000
-                  name          = "http"
-                }
-              ]
-              env = [
-                {
-                  name  = "MODEL_PATH"
-                  value = "/app/artifacts/fraud_rf_model.joblib"
-                }
-              ]
-              readinessProbe = {
-                httpGet = {
-                  path = "/health"
-                  port = 8000
-                }
-                initialDelaySeconds = 5
-                periodSeconds        = 10
-              }
-              livenessProbe = {
-                httpGet = {
-                  path = "/health"
-                  port = 8000
-                }
-                initialDelaySeconds = 15
-                periodSeconds        = 15
-              }
-              resources = {
-                requests = {
-                  cpu    = "250m"
-                  memory = "256Mi"
-                }
-                limits = {
-                  cpu    = "1000m"
-                  memory = "1Gi"
-                }
-              }
-            }
-          ]
+        initial_delay_seconds = 5
+        period_seconds        = 10
+      }
+
+      liveness_probe {
+        http_get {
+          path = "/health"
+          port = 8000
+        }
+        initial_delay_seconds = 15
+        period_seconds        = 15
+      }
+
+      resources {
+        requests = {
+          cpu    = "250m"
+          memory = "256Mi"
+        }
+        limits = {
+          cpu    = "1000m"
+          memory = "1Gi"
         }
       }
     }
   }
+}
+}
 }
 
 resource "kubernetes_service" "fraud_svc" {
