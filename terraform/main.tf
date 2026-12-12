@@ -40,7 +40,7 @@ resource "kubernetes_namespace" "fraud" {
   }
 }
 
-resource "kubernetes_replicaset" "fraud_replicaset" {
+resource "kubernetes_replica_set" "fraud_replicaset" {
 metadata {
 name      = "fraud-detection-rs"
 namespace = kubernetes_namespace.fraud.metadata[0].name
