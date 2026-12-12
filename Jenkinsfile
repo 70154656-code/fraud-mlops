@@ -5,6 +5,8 @@ pipeline {
         PROJECT_DIR   = "/home/raja_ehtasham/fraud-mlops"
         IMAGE_NAME    = "fraud-detection-api:latest"
         K8S_NAMESPACE = "fraud-detection"
+        MINIKUBE_HOME = "/home/raja_ehtasham"
+        KUBECONFIG    = "/home/raja_ehtasham/.kube/config"
     }
 
     stages {
