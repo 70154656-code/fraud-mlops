@@ -104,6 +104,7 @@ def train_and_log_model(
 
         mlflow.log_params({
             "model_type": "RandomForestClassifier",
+            "random_state": random_state,
             "n_estimators": n_estimators,
             "max_depth": max_depth,
             "class_weight": "balanced",
@@ -128,4 +129,15 @@ def train_and_log_model(
 
 
 if __name__ == "__main__":
-    train_and_log_model()
+    import random
+    import time
+
+    run_seed = int(os.getenv("RANDOM_STATE", (int(time.time() * 1000) + random.randint(1, 999)) % 100000))
+    run_estimators = int(os.getenv("N_ESTIMATORS", random.choice([80, 110, 150, 190, 230, 280])))
+    run_max_depth = int(os.getenv("MAX_DEPTH", random.choice([6, 8, 10, 12, 15, 20])))
+
+    train_and_log_model(
+        n_estimators=run_estimators,
+        max_depth=run_max_depth,
+        random_state=run_seed,
+    )
