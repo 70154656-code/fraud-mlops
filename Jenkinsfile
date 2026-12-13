@@ -50,7 +50,8 @@ pipeline {
                     terraform init -input=false
                     terraform validate
                     terraform apply -auto-approve -input=false
-                    kubectl rollout status replicaset/fraud-detection-rs -n "${K8S_NAMESPACE}" --timeout=120s || kubectl get rs,pods,svc -n "${K8S_NAMESPACE}"
+                    kubectl rollout restart deployment/fraud-detection-rs -n "${K8S_NAMESPACE}"
+                kubectl rollout status deployment/fraud-detection-rs -n "${K8S_NAMESPACE}" --timeout=120s
                 """
             }
         }
